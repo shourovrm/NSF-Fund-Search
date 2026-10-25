@@ -278,6 +278,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .star[aria-pressed="true"] { color: var(--color-star); }
 .star[aria-pressed="true"] path { fill: currentColor; }
 .load-more { display: block; width: 100%; min-height: var(--control-height); padding: var(--space-300); border: 0; border-top: 1px solid var(--color-border); background: var(--color-surface-secondary); font: var(--weight-medium) var(--text-body) / var(--text-body-line) var(--font-family); color: var(--color-link); cursor: pointer; }
+.load-more[hidden] { display: none; }
 .empty { padding: var(--space-800) var(--space-400); color: var(--color-text-secondary); }
 .note { margin: var(--space-300) var(--space-050) 0; font-size: var(--text-small); line-height: var(--text-small-line); color: var(--color-text-secondary); max-width: 90ch; }
 

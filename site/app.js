@@ -324,7 +324,7 @@
     byId("rows").innerHTML = results.length
       ? results.slice(0, visibleCount).map(renderRow).join("")
       : '<tr><td class="empty" colspan="6">No professors match these filters. Remove a filter above, or include centers and undergraduate colleges under “More options”.</td></tr>';
-    const remaining = results.length - visibleCount;
+    const remaining = Math.max(0, results.length - visibleCount);
     byId("load-more").hidden = remaining <= 0;
     byId("load-more").textContent = `Show ${Math.min(PAGE_SIZE, remaining)} more (${remaining.toLocaleString()} left)`;
     renderActiveFilters();
@@ -389,7 +389,7 @@
     renderListCount();
   });
 
-  byId("load-more").addEventListener("click", () => { visibleCount += PAGE_SIZE; render(); });
+  byId("load-more").addEventListener("click", () => { visibleCount = Math.min(visibleCount + PAGE_SIZE, results.length); render(); });
 
   function resetFilters() {
     const sort = filters.sort;
