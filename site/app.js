@@ -125,12 +125,11 @@
     const years = NSF.meta.sourceYears;
     const yearRange = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0];
     const updatedOn = formatFullDate(NSF.meta.generated);
-    byId("app-sub").textContent = `Grants active on ${formatFullDate(NSF.meta.fallStart)} · updated ${updatedOn}`;
+    byId("app-sub").textContent = `Grants awarded ${NSF.formatDate(NSF.meta.firstAwarded)} – present · updated ${updatedOn}`;
     byId("source-note").textContent =
       `Source: NSF grant files for NSF fiscal years ${yearRange}, updated ${updatedOn}. ` +
-      "Excludes conferences, workshops, SBIR/STTR, I-Corps, fellowships, planning grants, REU sites and undergraduate education grants. " +
-      "“Strong match” means the grant title or NSF program names the topic; other matches come from abstract words. " +
-      "Centers and undergraduate colleges are hidden unless you include them under “More options”.";
+      `Only grants still running on ${formatFullDate(NSF.meta.fallStart)} are listed. ` +
+      "Excludes conferences, workshops, SBIR/STTR, I-Corps, fellowships, planning grants, REU sites and undergraduate education grants.";
   }
 
   // "Aug 15, 2027". Parsed and formatted in UTC so the day cannot shift with the browser's timezone.
@@ -246,7 +245,7 @@
     if (!otherGrants.length) return "";
     const items = otherGrants.map((grant) => `
       <li><a href="${NSF.awardUrl(grant.id)}" target="_blank" rel="noopener">${escapeHtml(grant.title)}</a>
-        <div class="sub">${escapeHtml(NSF.PHD_LABELS[grant.phd])} · ${escapeHtml(NSF.GRANT_TYPE_LABELS[grant.type])} · ${startLabel(grant.start)} · ends ${NSF.formatDate(grant.end)} · ${NSF.formatMoney(grant.amount)}</div></li>`).join("");
+        <div class="sub">${escapeHtml(NSF.PHD_LABELS[grant.phd])} · ${escapeHtml(NSF.GRANT_TYPE_LABELS[grant.type])} · awarded ${NSF.formatDate(grant.awarded)} · ${startLabel(grant.start)} · ends ${NSF.formatDate(grant.end)} · ${NSF.formatMoney(grant.amount)}</div></li>`).join("");
     return `<details class="more-grants"><summary>${otherGrants.length} more grant${otherGrants.length > 1 ? "s" : ""}${chevronIcon}</summary><ul>${items}</ul></details>`;
   }
 
@@ -294,7 +293,7 @@
       </td>
       <td class="grant-cell">
         <a class="grant-title" href="${NSF.awardUrl(grant.id)}" target="_blank" rel="noopener">${escapeHtml(grant.title)}</a>
-        <div class="meta">${startLabel(grant.start)}</div>
+        <div class="meta">Awarded ${NSF.formatDate(grant.awarded)} · ${startLabel(grant.start)}</div>
         <div class="pills">${grantPills(grant)}</div>
         ${phdCaveat(grant)}
         ${otherGrantsList(otherGrants)}

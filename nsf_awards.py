@@ -433,6 +433,7 @@ def build_site_records(rows):
             "rui": row["undergraduate_institution"],
             "field": row["field_key"],
             "topics": {key: match["reasons"][:SITE_REASONS_PER_TOPIC] for key, match in row["topic_matches"].items()},
+            "awarded": row["award_date"],
             "start": row["start_date"],
             "end": row["end_date"],
             "monthsLeft": row["months_left_at_fall_2027"],
@@ -456,8 +457,11 @@ def build_site_records(rows):
 def export_site(rows=None):
     """Write site/data.js so the static page can open straight from disk."""
     SITE_DIR.mkdir(exist_ok=True)
-    records = build_site_records(rows if rows is not None else eligible_rows())
+    rows = rows if rows is not None else eligible_rows()
+    records = build_site_records(rows)
     payload = {
+        # The subtitle names the real span of award dates rather than the file years.
+        "firstAwarded": min(row["award_date"] for row in rows if row["award_date"]),
         # When the data was fetched from NSF, so the site shows freshness rather than build time.
         "generated": (nsf_remote.read_last_fetch_date() or datetime.date.today()).isoformat(),
         "sourceYears": sorted(path.stem for path in RAW_DIR.glob("*.zip")),

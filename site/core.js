@@ -211,6 +211,10 @@
     });
   }
 
+  function pickNewestAward(grants) {
+    return grants.reduce((newest, grant) => (grant.awarded > newest.awarded ? grant : newest));
+  }
+
   function evaluatePi(pi, filters, queryTerms) {
     if (filters.shortlistOnly && !shortlist.has(pi.id)) return null;
     if (filters.states.size && !filters.states.has(pi.state)) return null;
@@ -221,7 +225,8 @@
     if (!matchingGrants.length) return null;
     const matchingAmount = matchingGrants.reduce((sum, grant) => sum + (grant.amount || 0), 0);
     if (matchingAmount < filters.minAmount) return null;
-    const leadGrant = pickLeadGrant(matchingGrants);
+    // Sorted by newest award, the row leads with that award so the reason for its place is visible.
+    const leadGrant = filters.sort === "newest" ? pickNewestAward(matchingGrants) : pickLeadGrant(matchingGrants);
     return {
       pi,
       leadGrant,
@@ -240,7 +245,7 @@
       b.hasStrong - a.hasStrong ||
       b.hasCareer - a.hasCareer ||
       a.pi.name.localeCompare(b.pi.name),
-    newest: (a, b) => b.leadGrant.start.localeCompare(a.leadGrant.start) || a.pi.name.localeCompare(b.pi.name),
+    newest: (a, b) => b.leadGrant.awarded.localeCompare(a.leadGrant.awarded) || a.pi.name.localeCompare(b.pi.name),
     amount: (a, b) => b.matchingAmount - a.matchingAmount,
     name: (a, b) => a.pi.name.localeCompare(b.pi.name),
     institution: (a, b) => a.pi.institution.localeCompare(b.pi.institution) || a.pi.name.localeCompare(b.pi.name),
