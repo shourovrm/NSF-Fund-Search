@@ -50,11 +50,21 @@
     return reasons.some((reason) => reason.startsWith("title:") || reason.startsWith("program:"));
   }
 
+  // Whole calendar months from today to the grant's end, counted in the browser so the
+  // number stays current without rebuilding the data. Same rule as months_between in nsf_awards.py.
+  const today = new Date();
+  function monthsLeftFromToday(isoEndDate) {
+    const endYear = Number(isoEndDate.slice(0, 4));
+    const endMonth = Number(isoEndDate.slice(5, 7));
+    return (endYear - today.getFullYear()) * 12 + (endMonth - (today.getMonth() + 1));
+  }
+
   function normalizeGrant(rawGrant) {
     const topicKeys = Object.keys(rawGrant.topics);
     const strongTopicKeys = topicKeys.filter((key) => isStrongReasonList(rawGrant.topics[key]));
     const phdReason = rawGrant.phdReason || data.grantTypePhdReasons[rawGrant.type];
-    return { ...rawGrant, topicKeys, strongTopicKeys, phdReason };
+    const monthsLeft = monthsLeftFromToday(rawGrant.end);
+    return { ...rawGrant, topicKeys, strongTopicKeys, phdReason, monthsLeft };
   }
 
   // People write one department many ways ("Physics & Astronomy", "Department of
@@ -319,7 +329,7 @@
   }
 
   function shortlistCsv() {
-    const header = ["Name", "Email", "Department", "Institution", "State", "Role", "Website", "Grant", "Grant type", "PhD funding", "Collaborative", "Field", "Topics", "Starts", "Ends", "Months left at Fall 2027", "Amount USD", "Award URL"];
+    const header = ["Name", "Email", "Department", "Institution", "State", "Role", "Website", "Grant", "Grant type", "PhD funding", "Collaborative", "Field", "Topics", "Starts", "Ends", "Months left", "Amount USD", "Award URL"];
     const rows = pis
       .filter((pi) => shortlist.has(pi.id))
       .flatMap((pi) =>

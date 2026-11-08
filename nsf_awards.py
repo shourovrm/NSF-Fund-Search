@@ -436,7 +436,6 @@ def build_site_records(rows):
             "awarded": row["award_date"],
             "start": row["start_date"],
             "end": row["end_date"],
-            "monthsLeft": row["months_left_at_fall_2027"],
             "amount": row["amount_usd"],
             "division": row["division"],
             "programs": row["nsf_programs"],
