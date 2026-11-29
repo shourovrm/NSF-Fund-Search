@@ -122,9 +122,9 @@ have one.
 ## Automatic update
 
 `.github/workflows/update-data.yml` runs `update` on GitHub Actions every 12
-hours (and on demand from the Actions tab). When `site/data.js` changed, it
-commits the file as `chore: update NSF award data` and deploys to Cloudflare
-Pages; otherwise it stops. The NSF zips are kept in the Actions cache between
+hours. When `site/data.js` changed, it commits the file as `chore: update NSF
+award data` and deploys to Cloudflare Pages; otherwise it stops. A run started
+by hand from the Actions tab ("Run workflow") always deploys. The NSF zips are kept in the Actions cache between
 runs, so a run normally fetches only changed awards; with an empty cache it
 downloads every year from `FIRST_YEAR` on. Run `git pull` before rebuilding
 locally. The deploy needs two repository secrets: `CLOUDFLARE_ACCOUNT_ID` and
