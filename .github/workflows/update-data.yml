@@ -36,7 +36,7 @@ jobs:
           key: nsf-raw-${{ github.run_id }}
           restore-keys: nsf-raw-
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
 
       - name: Download NSF zips when the cache is empty
         run: |
