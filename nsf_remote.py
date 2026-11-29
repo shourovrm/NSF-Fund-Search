@@ -4,8 +4,6 @@ NSF re-stamps every yearly zip each day, so a file's date and size do not say
 whether its awards changed. A zip ends with an index of its members and their
 checksums; reading only that index (about 0.5 MB per year) over HTTP Range
 requests shows exactly which award files are new, changed or gone.
-
-Standard library only, so the login reminder can import it without `uv`.
 """
 
 import dataclasses

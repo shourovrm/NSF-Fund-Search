@@ -1,0 +1,81 @@
+# Every 12 hours: refresh the NSF award data and, when it changed, commit
+# site/data.js and deploy the site to Cloudflare Pages.
+name: Update NSF data
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+# Two runs at once would race on the commit and the deploy.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  # Oldest award year the site covers. Used only when the cache is empty;
+  # `update` then adds every newer year NSF publishes.
+  FIRST_YEAR: "2025"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The NSF zips (data/raw/, gitignored) persist between runs here, so
+      # `update` fetches only the awards that changed. A cache entry cannot be
+      # overwritten, so each run saves a new one and restores the latest.
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: nsf-raw-${{ github.run_id }}
+          restore-keys: nsf-raw-
+
+      - uses: astral-sh/setup-uv@v10
+
+      - name: Download NSF zips when the cache is empty
+        run: |
+          if ! ls data/raw/*.zip > /dev/null 2>&1; then
+            uv run nsf_awards.py download "$FIRST_YEAR"
+          fi
+
+      - name: Update data
+        run: uv run nsf_awards.py update
+
+      - name: Check whether the site data changed
+        id: diff
+        run: |
+          if git diff --quiet site/data.js; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No change in site/data.js; nothing to commit or deploy."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit site data
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update NSF award data" site/data.js
+          git push
+
+      - uses: actions/setup-node@v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci
+          npx wrangler pages deploy --branch main

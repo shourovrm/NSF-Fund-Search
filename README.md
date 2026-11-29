@@ -119,14 +119,16 @@ department, website and role on each professor's row. The Google Scholar
 links stay in `people.json` but are not shown: fewer than half of the people
 have one.
 
-## Update reminder
+## Automatic update
 
-`reminder/install.sh` installs a systemd user timer that runs
-`reminder/update_reminder.py` 10 minutes after each login. The script stays
-silent when the data was updated within the last 7 days or when NSF has nothing
-new. Otherwise it shows one desktop notification, for example "No update since
-25 Sep 26. Update found: 520 awards." Then run `update` and `npm run deploy`.
-`reminder/install.sh --uninstall` removes it.
+`.github/workflows/update-data.yml` runs `update` on GitHub Actions every 12
+hours (and on demand from the Actions tab). When `site/data.js` changed, it
+commits the file as `chore: update NSF award data` and deploys to Cloudflare
+Pages; otherwise it stops. The NSF zips are kept in the Actions cache between
+runs, so a run normally fetches only changed awards; with an empty cache it
+downloads every year from `FIRST_YEAR` on. Run `git pull` before rebuilding
+locally. The deploy needs two repository secrets: `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` (a token with the "Cloudflare Pages: Edit" permission).
 
 ## Site
 
